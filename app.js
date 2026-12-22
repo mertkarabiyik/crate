@@ -167,15 +167,17 @@ async function spPlay(e){
   }catch{if(spWant!==uri)return;$('spBox').hidden=true;const f=$('pframe');f.hidden=false;f.src=e.src}
 }
 $('pframe').addEventListener('load',()=>{const f=$('pframe'),w=f.contentWindow,k=$('pod').dataset.k;if(!w||f.src==='about:blank')return;
-  if(k==='yt')w.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com');
-  if(k==='sc')for(const value of['finish','play','pause'])w.postMessage(JSON.stringify({method:'addEventListener',value}),'https://w.soundcloud.com')});
+  if(k==='yt')w.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')});
 window.addEventListener('message',e=>{
   if(e.source!==$('pframe').contentWindow)return;let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch{return}}if(!d)return;
   if(e.origin==='https://www.youtube.com'){
     const st=d.event==='onStateChange'?d.info:d.event==='infoDelivery'&&d.info?d.info.playerState:undefined;
     if(st===undefined)return;if(st===0)step(1);else setPlaying(st===1);
   }
-  if(e.origin==='https://w.soundcloud.com'){if(d.method==='finish')step(1);else if(d.method==='play')setPlaying(true);else if(d.method==='pause')setPlaying(false)}});
+  if(e.origin==='https://w.soundcloud.com'){
+    // oynatıcı ancak "ready" dedikten sonra dinleme isteği kabul ediyor
+    if(d.method==='ready')for(const value of['finish','play','pause'])e.source.postMessage(JSON.stringify({method:'addEventListener',value}),e.origin);
+    else if(d.method==='finish')step(1);else if(d.method==='play')setPlaying(true);else if(d.method==='pause')setPlaying(false)}});
 $('pnext').addEventListener('click',()=>cur?step(1):podMove(1));
 $('pprev').addEventListener('click',()=>cur?step(-1):podMove(-1));
 $('mNext').addEventListener('click',()=>step(1));
